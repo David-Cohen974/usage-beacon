@@ -451,7 +451,7 @@ struct FloatingHUDView: View {
 
     private func compactProvider(_ snapshot: ProviderSnapshotState) -> some View {
         HStack(spacing: 6) {
-            Image(systemName: "bolt.fill")
+            Image(systemName: state.isExpanded && primary?.id == snapshot.id ? "chevron.down" : "bolt.fill")
                 .font(.system(size: 10, weight: .bold))
                 .foregroundStyle(colors(for: snapshot).first ?? BeaconPalette.cyan)
             Text(snapshot.providerName)
@@ -475,21 +475,6 @@ struct FloatingHUDView: View {
     private func expandedDetails(_ snapshot: ProviderSnapshotState) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Divider().overlay(BeaconPalette.outline)
-            HStack {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(snapshot.providerName)
-                        .font(.system(size: 14, weight: .bold, design: .rounded))
-                        .foregroundStyle(BeaconPalette.ink)
-                    Text(snapshot.providerKind.title)
-                        .font(.system(size: 11, weight: .medium, design: .rounded))
-                        .foregroundStyle(BeaconPalette.mutedInk)
-                }
-                Spacer()
-                Text(hudPrimaryValue(snapshot))
-                    .font(.system(size: 17, weight: .bold, design: .rounded))
-                    .monospacedDigit()
-                    .foregroundStyle(BeaconPalette.ink)
-            }
             if let errorMessage = snapshot.errorMessage {
                 Text(errorMessage)
                     .font(.system(size: 11, weight: .medium, design: .rounded))

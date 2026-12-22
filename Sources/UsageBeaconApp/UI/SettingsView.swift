@@ -1001,30 +1001,28 @@ struct ProviderEditorView: View {
     }
 
     private var providerMetadata: String {
-        let source = provider.kind == .manual ? "Manual budget" : provider.kind.title
-        let prefix = provider.displayName == source ? "" : "\(source) · "
         switch setupStatus {
         case .paused:
-            return "\(prefix)Tracking is paused"
+            return "Tracking is paused"
         case .setupRequired:
-            return "\(prefix)Not connected yet — complete setup to start syncing"
+            return "Not connected yet — complete setup to start syncing"
         case .signInRequired:
-            return "\(prefix)Not connected — sign in to continue"
+            return "Not connected — sign in to continue"
         case .waitingForSignIn:
-            return "\(prefix)Finish signing in in the browser window"
+            return "Finish signing in in the browser window"
         case .checking:
-            return "\(prefix)Checking the saved session"
+            return "Checking the saved session"
         case .syncing:
-            return "\(prefix)Reading the latest usage"
+            return "Reading the latest usage"
         case .connected:
             guard let updated = snapshot?.lastUpdatedAt else {
-                return "\(prefix)Signed in — waiting for the first sync"
+                return "Signed in — waiting for the first sync"
             }
-            return "\(prefix)Updated \(DateFormatter.beaconShortTime.string(from: updated))"
+            return "Updated \(DateFormatter.beaconShortTime.string(from: updated))"
         case .ready:
-            return "\(prefix)Ready to sync"
+            return "Ready to sync"
         case .needsAttention:
-            return "\(prefix)\(snapshot?.errorMessage ?? "Check this connector’s setup")"
+            return "\(snapshot?.errorMessage ?? "Check this connector’s setup")"
         }
     }
 
@@ -1358,7 +1356,7 @@ private struct CursorPersonalProviderFields: View {
 
     var body: some View {
         SettingsPanel(
-            title: "Cursor Personal",
+            title: "Connection and budget",
             subtitle: "Mirror the same usage page you already see in Cursor’s web UI."
         ) {
             PersonalConnectionControls(
@@ -1441,7 +1439,7 @@ private struct ClaudePersonalProviderFields: View {
 
     var body: some View {
         SettingsPanel(
-            title: "Claude Personal",
+            title: "Connection and budget",
             subtitle: "Read your own Claude usage through a local signed-in web session. No admin API key is needed.",
             colors: ProviderKind.claudePersonal.accentColors
         ) {

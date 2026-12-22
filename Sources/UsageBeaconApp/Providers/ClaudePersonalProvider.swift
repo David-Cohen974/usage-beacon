@@ -374,6 +374,7 @@ enum ClaudePersonalUsageParser {
             ],
             stopPatterns: [
                 #"(?i)current\s+week"#,
+                #"(?i)weekly\s+(?:usage|limits?)"#,
                 #"(?i)(?:seven|7)[-\s]?day(?:\s+window)?"#,
                 #"(?i)extra\s+usage"#
             ]
@@ -393,7 +394,7 @@ enum ClaudePersonalUsageParser {
             startPatterns: [
                 #"(?i)current\s+week(?:\s*[-–—:]?\s*all\s+models)?"#,
                 #"(?i)(?:seven|7)[-\s]?day(?:\s+window)?"#,
-                #"(?i)weekly\s+usage"#
+                #"(?i)weekly\s+(?:usage|limits?)"#
             ],
             stopPatterns: [
                 #"(?i)extra\s+usage"#,
@@ -455,16 +456,13 @@ enum ClaudePersonalUsageParser {
     }
 
     private static func parsePercent(from section: String) -> Decimal? {
-        for pattern in [
-            #"(?i)([0-9]+(?:\.\d+)?)\s*%\s*(?:used|utilized)?"#,
-            #"(?i)(?:used|utilization)\s*:?[ \t]*([0-9]+(?:\.\d+)?)\s*%"#
-        ] {
-            if let rawValue = firstMatch(in: section, pattern: pattern)?.first,
-               let value = Decimal(string: rawValue) {
-                return value
-            }
+        guard let match = firstMatch(
+            in: section,
+            pattern: #"(?i)([0-9]+(?:\.\d+)?)\s*%\s*((?:remaining|left)\b)?"#
+        ), let raw = match.first, let value = Decimal(string: raw) else {
+            return nil
         }
-        return nil
+        return match.count > 1 ? 100 - value : value
     }
 
     private static func parseResetDate(from section: String, now: Date) -> Date? {
