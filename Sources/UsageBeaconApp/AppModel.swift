@@ -997,11 +997,11 @@ final class AppModel: ObservableObject {
                 } else if let perDay = snapshot.perWorkingDayRemainingUSD {
                     secondaryValue = "\(perDay.formatted(.currency(code: "USD")))/working day"
                 } else {
-                    secondaryValue = snapshot.providerKind.title
+                    secondaryValue = "Remaining budget"
                 }
             } else {
                 primaryValue = "Sync needed"
-                secondaryValue = snapshot.providerKind.title
+                secondaryValue = "Open UsageBeacon to sync"
             }
 
             return UsageBeaconWidgetProvider(

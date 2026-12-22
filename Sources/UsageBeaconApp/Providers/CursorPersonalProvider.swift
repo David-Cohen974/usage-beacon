@@ -785,6 +785,13 @@ enum CursorPersonalUsageParser {
     private static func parseSpentAndBudget(from text: String) -> (spent: Decimal, budget: Decimal, matchedPattern: MatchedPattern)? {
         if let match = firstMatch(
             in: text,
+            pattern: #"on[- ]demand\s+usage\s*:?\s*\$\s*([0-9][0-9,]*(?:\.\d+)?)\s*(?:/|of)\s*\$\s*([0-9][0-9,]*(?:\.\d+)?)"#
+        ), let spent = decimal(match[0]), let budget = decimal(match[1]) {
+            return (spent, budget, .onDemandUsage)
+        }
+
+        if let match = firstMatch(
+            in: text,
             pattern: #"\$([0-9][0-9,]*(?:\.\d+)?)\s*/\s*\$([0-9][0-9,]*(?:\.\d+)?)\s*on-demand usage"#
         ),
            let spent = decimal(match[0]),

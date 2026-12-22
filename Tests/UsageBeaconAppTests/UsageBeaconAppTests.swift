@@ -1333,6 +1333,44 @@ struct UsageBeaconAppTests {
     }
 
     @Test
+    func claudeWeeklyLimitsStaySeparateFromSession() {
+        let windows = ClaudePersonalUsageParser.parseUsageWindows(
+            from: "Current session\nWeekly limits\nAll models\n72% remaining\nSonnet only\n10% used",
+            now: Date()
+        )
+        #expect(windows.count == 1)
+        #expect(windows.first?.kind == .sevenDay)
+        #expect(windows.first?.usedPercent == 28)
+    }
+
+    @Test
+    func cursorPersonalUsageParserSupportsOnDemandHeading() throws {
+        let page = CursorDashboardPageSnapshot(
+            title: "Usage",
+            urlString: "https://cursor.com/dashboard/usage",
+            bodyText: """
+            Usage
+            On-Demand Usage
+            $12.40 / $50
+            Resets 2026-09-01
+            """,
+            anchorHrefs: [],
+            resourceURLs: [],
+            nextDataSample: nil
+        )
+
+        let parsed = try CursorPersonalUsageParser.parse(
+            page: page,
+            now: Date(timeIntervalSince1970: 1_786_233_600),
+            budgetOverrideUSD: nil
+        )
+
+        #expect(parsed.monthlyBudgetUSD == decimal("50"))
+        #expect(parsed.spentUSD == decimal("12.40"))
+        #expect(parsed.remainingUSD == decimal("37.60"))
+    }
+
+    @Test
     func cursorPersonalUsageParserSupportsCurrentUsageLimitCard() throws {
         let page = CursorDashboardPageSnapshot(
             title: "Usage",
